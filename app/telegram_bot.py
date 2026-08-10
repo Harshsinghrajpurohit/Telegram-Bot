@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from telegram import Update
@@ -35,13 +36,17 @@ async def answer_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
 
     try:
-        rag_service = get_rag_service()
-        answer = rag_service.answer(question)
+        answer = await asyncio.to_thread(_answer, question)
     except Exception:
         logger.exception("Failed to answer Telegram message")
         answer = "Sorry, I could not answer that right now. Please try again in a moment."
 
     await update.message.reply_text(answer)
+
+
+def _answer(question: str) -> str:
+    rag_service = get_rag_service()
+    return rag_service.answer(question)
 
 
 def main() -> None:

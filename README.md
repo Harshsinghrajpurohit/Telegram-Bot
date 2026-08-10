@@ -1,12 +1,12 @@
 # Telegram Customer Service RAG Bot
 
-This project is a customer-service chatbot that answers questions from product policy documents using OpenAI, LangChain, FAISS, FastAPI, and Telegram.
+This project is a customer-service chatbot that answers questions from product policy documents using Google Gemini, LangChain, FAISS, FastAPI, and Telegram.
 
 ## Features
 
 - Loads policy documents from `docs/`
 - Splits documents into searchable chunks
-- Creates OpenAI embeddings
+- Creates Google Gemini embeddings
 - Stores vectors locally with FAISS
 - Exposes a FastAPI chat endpoint
 - Runs a Telegram bot that uses the same RAG service
@@ -33,7 +33,7 @@ pip install -r requirements.txt
 3. Update `.env`:
 
 ```env
-OPENAI_API_KEY=your_openai_api_key_here
+GOOGLE_API_KEY=your_google_api_key_here
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
 ```
 

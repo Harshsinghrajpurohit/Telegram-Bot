@@ -7,7 +7,7 @@ from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,10 +17,10 @@ load_dotenv()
 
 # App settings are read from .env so secrets and runtime choices stay out of code.
 class Settings(BaseSettings):
-    openai_api_key: str = ""
+    google_api_key: str = ""
     telegram_bot_token: str = ""
-    chat_model: str = "gpt-4o-mini"
-    embedding_model: str = "text-embedding-3-small"
+    chat_model: str = "gemini-3.6-flash"
+    embedding_model: str = "gemini-embedding-2"
     chunk_size: int = 500
     chunk_overlap: int = 80
     retrieval_k: int = 3
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     )
 
 
-@lru_cache
+@lru_cache()
 def get_settings() -> Settings:
     return Settings()
 
@@ -80,10 +80,10 @@ def split_documents(documents: list[Document], settings: Settings) -> list[Docum
     return splitter.split_documents(documents)
 
 
-def get_embeddings(settings: Settings) -> OpenAIEmbeddings:
-    return OpenAIEmbeddings(
+def get_embeddings(settings: Settings) -> GoogleGenerativeAIEmbeddings:
+    return GoogleGenerativeAIEmbeddings(
         model=settings.embedding_model,
-        api_key=settings.openai_api_key,
+        google_api_key=settings.google_api_key,
     )
 
 
@@ -136,10 +136,10 @@ class CustomerSupportRAG:
                 ("human", "Policy context:\n{context}\n\nCustomer question: {question}"),
             ]
         )
-        self.llm = ChatOpenAI(
+        self.llm = ChatGoogleGenerativeAI(
             model=settings.chat_model,
             temperature=0,
-            api_key=settings.openai_api_key,
+            google_api_key=settings.google_api_key,
         )
         self.chain = self.prompt | self.llm
 
@@ -172,7 +172,7 @@ class CustomerSupportRAG:
         ]
 
 
-@lru_cache
+@lru_cache()
 def get_rag_service() -> CustomerSupportRAG:
     return CustomerSupportRAG(get_settings())
 
