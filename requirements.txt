@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic-settings
+langchain
+langchain-community
+langchain-openai
+langchain-text-splitters
+faiss-cpu
+python-telegram-bot
