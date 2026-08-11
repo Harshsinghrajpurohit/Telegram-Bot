@@ -155,7 +155,16 @@ class CustomerSupportRAG:
                 "question": question,
             }
         )
-        return response.content
+        content = response.content
+        if isinstance(content, list):
+            texts = []
+            for part in content:
+                if isinstance(part, dict) and "text" in part:
+                    texts.append(part["text"])
+                elif hasattr(part, "text"):
+                    texts.append(part.text)
+            return "\n".join(texts)
+        return str(content)
 
     # Optional source output helps verify which policy docs were used.
     def retrieve_sources(self, question: str) -> list[dict[str, str]]:
